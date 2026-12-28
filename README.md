@@ -71,4 +71,4 @@ Ideas, code and media are all welcome! I make my projects in the hope that other
 
 ## License
 
-Copyright (C) 2026 JP Hakoluoto. The code of ArduinoLCDTemp is free software, released under the [GNU General Public License version 3](LICENSE) or any later version.
+[MIT](LICENSE)
