@@ -5,3 +5,7 @@ Current python script is designed to work with Fedora, but it should work with o
 PS. If you want to run the script at boot add #!/usr/bin/env python3 as a first line and create a systemd service.
 
 Made by JP Hakoluoto. More by me: [Jiidu Games](https://jiidu.github.io/games/).
+
+## License
+
+Copyright (C) 2026 JP Hakoluoto. The code of jptemp is free software, released under the [GNU General Public License version 3](LICENSE) or any later version.
