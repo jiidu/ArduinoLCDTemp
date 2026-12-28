@@ -21,7 +21,7 @@ bool showingNoData = false;
 void showText(const String &text) {
   lcd.clear();
   lcd.setCursor(0, TITLE_ROW);
-  lcd.print("JP Temp 1.0");
+  lcd.print("ArduinoLCDTemp");
   lcd.setCursor(0, TEMPERATURE_ROW);
   lcd.print(text);
 }
