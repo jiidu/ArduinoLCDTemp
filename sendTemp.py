@@ -1,50 +1,82 @@
+#!/usr/bin/env python3
+"""Send the CPU and GPU temperatures to an Arduino over a serial port."""
+
+import subprocess
 import time
-import serial
+
 import psutil
+import serial
 
-try:
-    import GPUtil
-except ImportError:
-    GPUtil = None
+SERIAL_PORT = "/dev/ttyACM0"
+BAUD_RATE = 9600  # Must match Serial.begin() in arduinoClient.ino
 
-ser = serial.Serial('/dev/ttyACM0', 9600)
+# The Arduino shows NO DATA if nothing arrives in NO_DATA_TIMEOUT_MS, so keep this well below it.
+UPDATE_INTERVAL_SECONDS = 5
 
-def get_cpu_package_temp():
-    temps = psutil.sensors_temperatures()
-    for entry in temps.get("coretemp", []):
+NVIDIA_SMI_COMMAND = [
+    "nvidia-smi",
+    "--query-gpu=temperature.gpu",
+    "--format=csv,noheader,nounits",
+]
+NVIDIA_SMI_TIMEOUT_SECONDS = 3
+
+
+def get_cpu_temperature(sensors):
+    """Return the temperature of an Intel CPU package, or None if it is not found."""
+    for entry in sensors.get("coretemp", []):
         if entry.label == "Package id 0":
             return entry.current
     return None
 
-def get_gpu_temp():
-    temps = psutil.sensors_temperatures()
 
-    # Intel iGPU
-    for name in temps:
-        if "gpu" in name.lower():
-            return temps[name][0].current
+def get_nvidia_temperature():
+    """Return the temperature of the first NVIDIA GPU, or None if there is none."""
+    try:
+        result = subprocess.run(
+            NVIDIA_SMI_COMMAND,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=NVIDIA_SMI_TIMEOUT_SECONDS,
+        )
+        return float(result.stdout.splitlines()[0])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        # No NVIDIA card or driver, or the card does not report a temperature.
+        return None
 
-    # NVIDIA / AMD dGPU
-    if GPUtil:
-        gpus = GPUtil.getGPUs()
-        if gpus:
-            return gpus[0].temperature
 
-    return None
+def get_gpu_temperature(sensors):
+    """Return the GPU temperature, or None if it is not found."""
+    for name, entries in sensors.items():
+        # For example amdgpu. NVIDIA's own driver is not among these sensors.
+        if "gpu" in name.lower() and entries:
+            return entries[0].current
+    return get_nvidia_temperature()
 
-while True:
-    cpu = get_cpu_package_temp()
-    gpu = get_gpu_temp()
 
-    if cpu is not None and gpu is not None:
-        msg = f"CPU:{cpu:.0f} GPU:{gpu:.0f}\n"
-    elif cpu is not None:
-        msg = f"CPU:{cpu:.0f} GPU:NA\n"
-    else:
-        msg = "CPU:NA GPU:NA\n"
+def format_temperature(temperature):
+    return "NA" if temperature is None else f"{temperature:.0f}"
 
-    print("Sending:", msg.strip())
-    ser.write(msg.encode("utf-8"))
 
-    time.sleep(5) #Update interval
+def build_message():
+    """Return one line for the display, at most 16 characters wide."""
+    sensors = psutil.sensors_temperatures()
+    cpu = format_temperature(get_cpu_temperature(sensors))
+    gpu = format_temperature(get_gpu_temperature(sensors))
+    return f"CPU:{cpu} GPU:{gpu}"
 
+
+def main():
+    with serial.Serial(SERIAL_PORT, BAUD_RATE) as arduino:
+        while True:
+            message = build_message()
+            print("Sending:", message, flush=True)
+            arduino.write(f"{message}\n".encode("ascii"))
+            time.sleep(UPDATE_INTERVAL_SECONDS)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
