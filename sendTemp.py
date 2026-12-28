@@ -13,6 +13,14 @@ BAUD_RATE = 9600  # Must match Serial.begin() in arduinoClient.ino
 # The Arduino shows NO DATA if nothing arrives in NO_DATA_TIMEOUT_MS, so keep this well below it.
 UPDATE_INTERVAL_SECONDS = 5
 
+# Linux driver and label of each supported CPU sensor, the preferred one first.
+CPU_SENSORS = [
+    ("coretemp", "Package id 0"),  # Intel
+    # AMD, not tested on real hardware. Tctl can include an offset, so Tdie is better if it exists.
+    ("k10temp", "Tdie"),
+    ("k10temp", "Tctl"),
+]
+
 NVIDIA_SMI_COMMAND = [
     "nvidia-smi",
     "--query-gpu=temperature.gpu",
@@ -22,10 +30,11 @@ NVIDIA_SMI_TIMEOUT_SECONDS = 3
 
 
 def get_cpu_temperature(sensors):
-    """Return the temperature of an Intel CPU package, or None if it is not found."""
-    for entry in sensors.get("coretemp", []):
-        if entry.label == "Package id 0":
-            return entry.current
+    """Return the CPU temperature, or None if no supported sensor is found."""
+    for driver, label in CPU_SENSORS:
+        for entry in sensors.get(driver, []):
+            if entry.label == label:
+                return entry.current
     return None
 
 

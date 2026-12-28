@@ -15,7 +15,8 @@ Made by [JP Hakoluoto](https://github.com/jiidu).
 
 - An Arduino and a 16x2 LCD screen. Tested with an Arduino Mega 2560 and a DFRobot LCD Shield, but others should work too.
 - A Linux computer with Python 3. Made on Fedora.
-- An Intel CPU. The GPU can be AMD or NVIDIA; NVIDIA needs its own driver, which includes `nvidia-smi`.
+- An Intel or AMD CPU. **AMD support has not been tested on real hardware yet,** so please [open an issue](https://github.com/jiidu/ArduinoLCDTemp/issues) to tell whether it works for you.
+- An AMD or NVIDIA GPU. NVIDIA needs its own driver, which includes `nvidia-smi`. Only NVIDIA has been tested.
 
 A temperature that can't be read is shown as `NA`.
 
