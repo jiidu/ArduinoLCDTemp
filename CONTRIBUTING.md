@@ -16,4 +16,4 @@ Fork the repo, make your change in a branch created from `dev`, and open a pull 
 
 ## License of contributions
 
-jptemp is licensed under the GNU GPL version 3 or later. By sending a contribution you agree that it is released under the same terms.
+ArduinoLCDTemp is licensed under the GNU GPL version 3 or later. By sending a contribution you agree that it is released under the same terms.
