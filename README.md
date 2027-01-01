@@ -9,8 +9,6 @@ CPU:45 GPU:52
 
 A Python script on the computer reads the temperatures and sends them over USB every five seconds. The Arduino shows them on the screen, or `NO DATA` if nothing arrives for 15 seconds.
 
-Made by [JP Hakoluoto](https://github.com/jiidu).
-
 ## What you need
 
 - An Arduino and a 16x2 LCD screen. Tested with an Arduino Mega 2560 and a DFRobot LCD Shield, but others should work too.
@@ -71,4 +69,4 @@ Ideas, code and media are all welcome! I make my projects in the hope that other
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 [JP Hakoluoto](https://github.com/jiidu)
